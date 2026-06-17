@@ -7,3 +7,4 @@
 one:
   follower: user_001
   followed: user_002
+  status: "pending"
