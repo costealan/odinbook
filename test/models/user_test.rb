@@ -77,4 +77,14 @@ class UserTest < ActiveSupport::TestCase
     assert_empty @user2.incoming_follow_requests
     assert_includes @user2.declined_incoming_request, original_request
   end
+
+  test "when a user is made they have a profile" do
+    new_user = User.create(email: "testing@mail.com", password: "123456")
+    assert_not_nil new_user.profile
+  end
+
+  test "when a user makes a profile it has a default name that is their email tag before the @" do
+    new_user = User.create(email: "cool_duck@mail.com", password: "123456")
+    assert_equal "cool_duck", new_user.profile.name
+  end
 end

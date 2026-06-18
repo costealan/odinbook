@@ -4,6 +4,8 @@ class User < ApplicationRecord
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable
 
+  after_create :build_default_profile
+
   has_many :outgoing_follow_requests, -> { pending_status }, class_name: "Follow", foreign_key: "follower_id", dependent: :destroy
   has_many :outgoing_pending_user, through: :outgoing_follow_requests, source: :followed
 
@@ -19,4 +21,12 @@ class User < ApplicationRecord
   has_many :declined_outgoing_requests, -> { declined_status }, class_name: "Follow", foreign_key: "follower_id", dependent: :destroy
 
   has_many :declined_incoming_request, -> { declined_status }, class_name: "Follow", foreign_key: "followed_id", dependent: :destroy
+
+  has_one :profile, dependent: :destroy
+
+  private
+  def build_default_profile
+    default_name = self.email.split("@")[0]
+    build_profile(name: default_name)
+  end
 end
