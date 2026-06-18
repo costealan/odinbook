@@ -87,4 +87,57 @@ class UserTest < ActiveSupport::TestCase
     new_user = User.create(email: "cool_duck@mail.com", password: "123456")
     assert_equal "cool_duck", new_user.profile.name
   end
+
+  test "when a user is created they have 0 posts" do
+     new_user = User.create(email: "cool_duck@mail.com", password: "123456")
+     assert_empty new_user.posts
+  end
+
+  test "a user can create a post" do
+    new_user = User.create(email: "cool_duck@mail.com", password: "123456")
+    new_user.posts.build(title: "first post", content: "testing posts for new users!")
+    assert_equal 1, new_user.posts.length
+  end
+  test "a user can't create a post without a title" do
+    new_user = User.create(email: "cool_duck@mail.com", password: "123456")
+    new_user.posts.create(title: nil, content: "testing posts for new users!")
+    new_user.reload
+    assert_empty new_user.posts
+  end
+
+  test "a user cant create a post with a title but no content" do
+    new_user = User.create(email: "cool_duck@mail.com", password: "123456")
+    new_user.posts.create(title: "this post is only a title", content: nil)
+    new_user.reload
+    assert_empty new_user.posts
+  end
+
+  test "when the user doesn't write a title there is a message error" do
+    new_user = User.create(email: "cool_duck@mail.com", password: "123456")
+    post = new_user.posts.create(title: nil, content: "this is a post with no title")
+    assert_includes post.errors[:title], "title is too short (minimum is 3 characters)"
+  end
+
+  test "when the user writes a title with less than 3 characters there is a message error" do
+    new_user = User.create(email: "cool_duck@mail.com", password: "123456")
+    post = new_user.posts.create(title: "a ", content: "this is a post with no title")
+    assert_includes post.errors[:title], "title is too short (minimum is 3 characters)"
+  end
+
+    test "when the user writes a title that is too over 300 characters is a message error" do
+    new_user = User.create(email: "cool_duck@mail.com", password: "123456")
+    post = new_user.posts.create(title: "a" * 301, content: "this is a post with a title that is too big")
+    assert_includes post.errors[:title], "title is too long (maximum is 300 characters)"
+  end
+
+  test "when the user writes a content that is less than 3 characters there is a message error" do
+    new_user = User.create(email: "cool_duck@mail.com", password: "123456")
+    post = new_user.posts.create(title: "appropiate size title", content: "")
+    assert_includes post.errors[:content], "content is too short (minimum is 3 characters)"
+  end
+  test "when the user writes a content that is over 10,000 characters there is a message error" do
+    new_user = User.create(email: "cool_duck@mail.com", password: "123456")
+    post = new_user.posts.create(title: "appropiate size title", content: "a" * 10001)
+    assert_includes post.errors[:content], "content is too long (maximum is 10,000 characters)"
+  end
 end

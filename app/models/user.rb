@@ -24,6 +24,8 @@ class User < ApplicationRecord
 
   has_one :profile, dependent: :destroy
 
+  has_many :posts, dependent: :destroy
+
   private
   def build_default_profile
     default_name = self.email.split("@")[0]
