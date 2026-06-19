@@ -5,4 +5,5 @@ class Post < ApplicationRecord
   validates :content, length: { maximum: 10000, too_long: "content is too long (maximum is 10,000 characters)" }
 
   belongs_to :user
+  has_many :comments, dependent: :destroy
 end
